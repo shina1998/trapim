@@ -1,0 +1,123 @@
+No files changed, compilation skipped
+
+Ran 17 tests for test/SecurityAuditPoC.sol:SecurityAuditPoC
+[PASS] test_PoC_C1_OracleStaleness_BorrowAgainstStalePrice() (gas: 348779)
+Logs:
+  === [C-1] Oracle Staleness PoC ===
+  Stale price (1:1): position appears healthy
+  Real price (0.4:1): position underwater by ~47%
+  IMPACT: Entire staleness window is exploitable
+
+[PASS] test_PoC_C2_OracleMinMaxBounds_BadDebtFromCircuitBreaker() (gas: 360763)
+Logs:
+  === [C-2] Oracle Min/Max Bounds PoC ===
+  IMPACT: Liquidation at wrong price -> remaining bad debt
+
+[PASS] test_PoC_FlashLoanReentrancyState() (gas: 659802)
+Logs:
+  === Flash Loan Reentrancy State PoC ===
+  CONFIRMED: Accounting > actual balance during callback
+  Any withdraw/borrow during callback would revert at transfer
+
+[PASS] test_PoC_H1_VaultPriceManipulation() (gas: 444558)
+Logs:
+  === [H-1] ERC4626 Vault Price Manipulation PoC ===
+  IMPACT: Borrow 100x more than real collateral value within one tx
+
+[PASS] test_PoC_H2_FeeRecipientTheft() (gas: 382258)
+Logs:
+  === [H-2] Fee Recipient Theft PoC ===
+
+[PASS] test_PoC_H2b_SetFeeCorrectlyAccrues() (gas: 367741)
+Logs:
+  === [H-2b] setFee() Correctly Accrues ===
+  CONTRAST: setFee accrues, setFeeRecipient does NOT
+
+[PASS] test_PoC_H3_OwnershipLostForever() (gas: 26206)
+Logs:
+  === [H-3] One-Step Ownership PoC ===
+  Ownership irrevocably transferred to wrong address
+  Then set to address(0) - protocol permanently ownerless
+  No one can ever set fees, enable IRMs, or enable LLTVs again
+
+[PASS] test_PoC_IrmCannotBeDisabled() (gas: 381194)
+Logs:
+  === [L-1] IRM Cannot Be Disabled PoC ===
+  Malicious IRM enabled and cannot be disabled
+  Markets using it are stuck with extreme rates
+  Borrowers on that market get drained by interest
+
+[PASS] test_PoC_L2_DustSupplyZeroShares() (gas: 373981)
+Logs:
+  === [L-2] Dust Supply Zero Shares PoC ===
+  Virtual shares offset prevented zero-share supply
+  (Share price not high enough after 10 years with this IRM)
+
+[PASS] test_PoC_L3_BadDebtPhantomInterest() (gas: 433278)
+Logs:
+  === [L-3] Bad Debt Phantom Interest PoC ===
+  This interest inflates supplier balances but will be
+  clawed back when bad debt is eventually socialized.
+
+[PASS] test_PoC_L6_LiquidationGrief() (gas: 393499)
+Logs:
+  === [L-6] Liquidation Front-Running PoC ===
+  CONFIRMED: Liquidation with stale shares REVERTS
+
+[PASS] test_PoC_LowLiquidityShareManipulation() (gas: 317664)
+Logs:
+  === Low-Liquidity Share Manipulation PoC ===
+  With < 1e4 borrowed, share price is manipulable
+  Could inflate totalBorrowShares until new borrows overflow
+
+[PASS] test_PoC_M2_FlashLoanCrossMarketDOS() (gas: 1217896)
+Logs:
+  === [M-2] Flash Loan Cross-Market DOS PoC ===
+  Market 1 supply: 1000e18
+  Market 2 supply: 500e18
+  Any withdraw/borrow during callback would revert (temporary DOS)
+
+[PASS] test_PoC_M5_DomainSeparatorForkReplay() (gas: 74522)
+Logs:
+  === [M-5] Fork Replay PoC ===
+  Domain separator is IMMUTABLE (set in constructor)
+  0xbf255b0c6278a60d7b2029d9d3c1739a3efa412b2eba9899ade9dece7a82cbe0
+  On a fork with same chainId: DOMAIN_SEPARATOR is identical
+  If nonce hasn't incremented on the fork, the same sig replays
+  Attacker gains authorization over victim's positions on the fork
+
+[PASS] test_PoC_M6_AllocatorReallocationAbuse() (gas: 11760)
+Logs:
+  === [M-6] Allocator Reallocation Abuse PoC ===
+  1. Vault has Market A (safe, 60% LLTV USDC/ETH) cap=1M
+  2. Vault also has Market B (risky, 98% LLTV SHITCOIN/ETH) cap=1M
+  3. Allocator calls reallocate: withdraw 1M from A, supply 1M to B
+  4. Check: totalWithdrawn == totalSupplied -> PASSES
+  5. All vault deposits are now in the risky market
+  6. SHITCOIN crashes -> massive bad debt -> suppliers lose funds
+  MITIGATION: Supply caps limit max exposure, but allocator can
+  still maximize exposure to the riskiest enabled market.
+  The timelock on cap changes provides a detection window,
+  but reallocation within EXISTING caps is instant.
+
+[PASS] test_PoC_M7_TaylorUnderestimates() (gas: 16483)
+Logs:
+  === [M-7] Taylor Approximation Error PoC ===
+  --- 100% APR, 1 year ---
+  Error ~3% (borrowers underpay)
+  --- 200% APR, 1 year ---
+  Error ~17% (borrowers underpay significantly)
+  --- 50% APR, 1 year ---
+  Error ~0.3% (minimal at moderate rates)
+  IMPACT: At high rates or long unaccrued periods,
+  borrowers systematically underpay interest.
+  Suppliers earn less than they mathematically should.
+
+[PASS] test_PoC_RoundingDirectionFullAudit() (gas: 341987)
+Logs:
+  === Rounding Direction Full Audit ===
+  ALL 8 directions: PROTOCOL-FAVORED. No rounding exploits.
+
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 12.23ms (6.47ms CPU time)
+
+Ran 1 test suite in 70.42ms (12.23ms CPU time): 17 tests passed, 0 failed, 0 skipped (17 total tests)
